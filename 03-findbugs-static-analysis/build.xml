@@ -1,0 +1,47 @@
+<project name="findbugs" default="findbugs" basedir=".">
+    <property name="classes.dir" value="classes" />
+    <property name="src.dir" value="src" />
+    
+    <path id="cpath">
+        <pathelement location="${classes.dir}"/>
+    </path>
+    
+    <target name="clean">
+        <echo message="Cleaning and creating new directory" />
+        <delete dir="${classes.dir}" />
+        <mkdir dir="${classes.dir}" />
+    </target>
+    
+    <target name="compile" depends="clean">
+        <echo message="compiling all vehicles and tests classes" />
+        <javac debug="true"
+               source="1.8" target="1.8"
+               classpathref="cpath"
+               srcdir="${src.dir}" 
+               destdir="${classes.dir}" 
+               includeantruntime="false"/>
+    </target>
+    
+    <target name="run" depends="compile">
+        <java classname="vehicles.BicycleMain" classpathref="cpath"/>
+    </target>
+    
+    <property name="findbugs.home" value="C:/findbugs-3.0.1" />
+    
+    <taskdef name="findbugs" classname="edu.umd.cs.findbugs.anttask.FindBugsTask">
+        <classpath>
+            <pathelement location="${findbugs.home}/lib/findbugs.jar" />
+            <pathelement location="${findbugs.home}/lib/findbugs-ant.jar" />
+        </classpath>
+    </taskdef>
+    
+    <target name="findbugs" depends="compile">
+        <findbugs home="${findbugs.home}"
+                  output="text"
+                  outputFile="findbugs-results.txt">
+            <sourcePath path="${src.dir}" />
+            <class location="${classes.dir}" />
+        </findbugs>
+    </target>
+</project>
+

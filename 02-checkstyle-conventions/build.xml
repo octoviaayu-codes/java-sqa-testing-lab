@@ -1,0 +1,62 @@
+<project name="junit4" default="test" basedir=".">
+    <property name="output.dir" value="test-results" />
+    <property name="classes.dir" value="classes" />
+    <property name="src.dir" value="src" />
+    <property name="lib.dir" value="lib" />
+    <property name="report.dir" value="reports" />
+
+    <path id="cpath">
+        <pathelement location="${lib.dir}/junit-4.10.jar"/>
+        <pathelement location="${classes.dir}"/>
+    </path>
+
+    <path id="checkstyle.classpath">
+        <fileset dir="checkstyle/lib" includes="*.jar" />
+    </path>
+
+    <target name="clean">
+        <echo message="Cleaning and creating new directory" />
+        <delete dir="${classes.dir}" />
+        <delete dir="${output.dir}" />
+        <delete dir="${report.dir}" />
+        <mkdir dir="${classes.dir}" />
+        <mkdir dir="${report.dir}" />
+    </target>
+
+    <target name="compile" depends="clean">
+        <echo message="compiling all vehicles and tests classes" />
+        <javac debug="true" 
+               classpathref="cpath" 
+               srcdir="${src.dir}" 
+               destdir="${classes.dir}"
+               includeantruntime="false" />
+    </target>
+
+    <target name="test" depends="compile">
+        <junit printsummary="yes" haltonfailure="yes">
+            <classpath>
+                <pathelement location="${classes.dir}"/>
+                <pathelement location="${lib.dir}/ant-junit.jar"/>
+                <pathelement location="${lib.dir}/junit-4.10.jar"/>
+                <pathelement location="${lib.dir}/junit-dep-4.10.jar"/>
+            </classpath>
+            <formatter type="plain"/>
+            <batchtest fork="yes" todir="${report.dir}">
+                <fileset dir="${src.dir}">
+                    <include name="**/*Test*.java"/>
+                </fileset>
+            </batchtest>
+        </junit>
+    </target>
+
+    <taskdef resource="com/puppycrawl/tools/checkstyle/ant/checkstyle-ant-task.properties"
+             classpathref="checkstyle.classpath"/>
+
+    <target name="checkstyle">
+        <checkstyle config="checkstyle/checks/sun_checks.xml"
+                    classpathref="checkstyle.classpath">
+            <fileset dir="${src.dir}" includes="**/*.java"/>
+        </checkstyle>
+    </target>
+</project>
+
